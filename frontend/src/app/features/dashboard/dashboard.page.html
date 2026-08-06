@@ -1,0 +1,74 @@
+<section class="dashboard">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Asterisk 21 Monitoring</p>
+      <h1>Dashboard</h1>
+    </div>
+
+    @if (dashboard(); as data) {
+      <div class="last-updated">
+        <span class="status-dot" [ngClass]="data.asteriskStatus"></span>
+        <span>{{ data.lastUpdatedAt | date: 'mediumTime' }}</span>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state-panel">Loading dashboard...</div>
+  } @else if (error()) {
+    <div class="state-panel error">{{ error() }}</div>
+  } @else if (dashboard(); as data) {
+    <div class="metric-grid">
+      @for (metric of metricCards(); track metric.label) {
+        <article class="metric-card" [ngClass]="metric.status">
+          <span class="metric-label">{{ metric.label }}</span>
+          <strong class="metric-value">{{ formatMetric(metric) }}</strong>
+        </article>
+      }
+    </div>
+
+    <div class="detail-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Recent Events</h2>
+        </div>
+
+        <div class="event-list">
+          @for (event of data.recentEvents; track event.description + event.occurredAt) {
+            <div class="event-row" [ngClass]="event.severity">
+              <span>{{ event.description }}</span>
+              <time>{{ event.occurredAt | date: 'shortTime' }}</time>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>System Health</h2>
+        </div>
+
+        <div class="health-list">
+          @for (metric of data.systemHealth; track metric.label) {
+            <div class="health-row">
+              <span>{{ metric.label }}</span>
+              <strong>{{ formatMetric(metric) }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Alerts</h2>
+        </div>
+
+        <div class="alert-list">
+          @for (alert of data.alerts; track alert.message) {
+            <div class="alert-row" [ngClass]="alert.severity">{{ alert.message }}</div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</section>

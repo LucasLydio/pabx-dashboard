@@ -1,0 +1,26 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">PBX</span>
+      <span class="brand-name">Operations</span>
+    </div>
+
+    <nav class="nav flex-column gap-1">
+      @for (item of navigation; track item.label) {
+        <a
+          class="nav-link"
+          [class.disabled]="item.disabled"
+          [routerLink]="item.disabled ? null : item.path"
+          routerLinkActive="active"
+          [attr.aria-disabled]="item.disabled"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

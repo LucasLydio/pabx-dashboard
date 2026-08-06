@@ -1,0 +1,79 @@
+<section class="phones-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">PJSIP Monitoring</p>
+      <h1>Phones</h1>
+    </div>
+
+    @if (data(); as snapshot) {
+      <div class="last-updated">
+        <span class="status-dot" [class.online]="snapshot.sourceAvailable"></span>
+        <span>{{ snapshot.lastUpdatedAt | date: 'mediumTime' }}</span>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state-panel">Loading phones...</div>
+  } @else if (error()) {
+    <div class="state-panel error">{{ error() }}</div>
+  } @else if (data(); as snapshot) {
+    <div class="summary-grid">
+      <article class="summary-card">
+        <span>Total Phones</span>
+        <strong>{{ snapshot.summary.total }}</strong>
+      </article>
+      <article class="summary-card registered">
+        <span>Registered</span>
+        <strong>{{ snapshot.summary.registered }}</strong>
+      </article>
+      <article class="summary-card offline">
+        <span>Offline</span>
+        <strong>{{ snapshot.summary.offline }}</strong>
+      </article>
+      <article class="summary-card unknown">
+        <span>Unknown</span>
+        <strong>{{ snapshot.summary.unknown }}</strong>
+      </article>
+    </div>
+
+    <section class="table-panel">
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Extension</th>
+              <th>Registration</th>
+              <th>Endpoint Status</th>
+              <th>Contact Status</th>
+              <th>IP Address</th>
+              <th>Latency</th>
+              <th>Channels</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (phone of sortedPhones(); track phone.endpointId) {
+              <tr>
+                <td class="extension">{{ phone.endpointId }}</td>
+                <td>
+                  <span class="state-pill" [ngClass]="phone.registrationState">
+                    {{ stateLabel(phone.registrationState) }}
+                  </span>
+                </td>
+                <td>{{ phone.endpointStatus }}</td>
+                <td>{{ phone.contactStatus ?? 'Unavailable' }}</td>
+                <td>{{ phone.ipAddress ?? 'Unavailable' }}</td>
+                <td>{{ latencyLabel(phone) }}</td>
+                <td>{{ phone.activeChannels }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">No numeric PJSIP phone endpoints found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

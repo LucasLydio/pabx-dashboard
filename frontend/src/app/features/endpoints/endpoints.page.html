@@ -1,0 +1,95 @@
+<section class="endpoints-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">PJSIP Monitoring</p>
+      <h1>Endpoints</h1>
+    </div>
+
+    @if (data(); as snapshot) {
+      <div class="last-updated">
+        <span class="status-dot" [class.online]="snapshot.sourceAvailable"></span>
+        <span>{{ snapshot.lastUpdatedAt | date: 'mediumTime' }}</span>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state-panel">Loading endpoints...</div>
+  } @else if (error()) {
+    <div class="state-panel error">{{ error() }}</div>
+  } @else if (data(); as snapshot) {
+    <div class="summary-grid">
+      <article class="summary-card">
+        <span>Total Endpoints</span>
+        <strong>{{ snapshot.summary.total }}</strong>
+      </article>
+      <article class="summary-card available">
+        <span>Available</span>
+        <strong>{{ snapshot.summary.available }}</strong>
+      </article>
+      <article class="summary-card unavailable">
+        <span>Unavailable</span>
+        <strong>{{ snapshot.summary.unavailable }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Extensions</span>
+        <strong>{{ snapshot.summary.numericExtensions }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Trunk or Service</span>
+        <strong>{{ snapshot.summary.nonNumericEndpoints }}</strong>
+      </article>
+      <article class="summary-card unknown">
+        <span>Unknown</span>
+        <strong>{{ snapshot.summary.unknown }}</strong>
+      </article>
+    </div>
+
+    <section class="table-panel">
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th>Availability</th>
+              <th>Status</th>
+              <th>Classification</th>
+              <th>IP Address</th>
+              <th>Qualify</th>
+              <th>RTT</th>
+              <th>Quality</th>
+              <th>Channels</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (endpoint of snapshot.items; track endpoint.id) {
+              <tr>
+                <td class="endpoint-id">{{ endpoint.id }}</td>
+                <td>
+                  <span class="state-pill" [ngClass]="endpoint.availability">
+                    {{ availabilityLabel(endpoint.availability) }}
+                  </span>
+                </td>
+                <td>{{ endpoint.status }}</td>
+                <td>{{ classificationLabel(endpoint.classification) }}</td>
+                <td>{{ endpoint.ipAddress ?? 'Unavailable' }}</td>
+                <td>{{ endpoint.qualifyStatus ?? 'Unavailable' }}</td>
+                <td>{{ rttLabel(endpoint.rttMs) }}</td>
+                <td>
+                  <span class="quality-pill" [ngClass]="endpoint.rttQuality">
+                    {{ qualityLabel(endpoint.rttQuality) }}
+                  </span>
+                </td>
+                <td>{{ endpoint.channelCount }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9" class="empty-state">No PJSIP endpoints found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

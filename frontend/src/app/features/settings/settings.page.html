@@ -1,0 +1,68 @@
+<section class="settings-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Read-Only Configuration</p>
+      <h1>Settings</h1>
+    </div>
+
+    @if (data(); as status) {
+      <div class="last-updated">
+        <span class="status-dot" [class.online]="status.status === 'ready'"></span>
+        <span>{{ status.lastUpdatedAt | date: 'mediumTime' }}</span>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state-panel">Loading connection status...</div>
+  } @else if (error()) {
+    <div class="state-panel error">{{ error() }}</div>
+  } @else if (data(); as status) {
+    <section class="status-panel" [ngClass]="status.status">
+      <span>PBX Connection</span>
+      <strong>{{ statusLabel(status) }}</strong>
+      <p>{{ status.message }}</p>
+    </section>
+
+    <section class="profile-panel">
+      <div class="panel-header">
+        <h2>SSH Profile</h2>
+      </div>
+
+      <div class="profile-switch" role="group" aria-label="SSH profile">
+        @for (profile of status.availableProfiles; track profile) {
+          <button
+            type="button"
+            class="profile-option"
+            [class.active]="status.activeProfile === profile"
+            [disabled]="switchingProfile() !== null"
+            (click)="switchProfile(profile)"
+          >
+            <span>{{ profileLabel(profile) }}</span>
+            @if (isSwitching(profile)) {
+              <small>Switching...</small>
+            }
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="checklist-panel">
+      <div class="panel-header">
+        <h2>Connection Readiness</h2>
+      </div>
+
+      <div class="checklist">
+        @for (item of checklist(); track item.label) {
+          <div class="checklist-row">
+            <div>
+              <span class="check-dot" [class.ready]="item.ready"></span>
+              <span>{{ item.label }}</span>
+            </div>
+            <strong>{{ item.value }}</strong>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</section>

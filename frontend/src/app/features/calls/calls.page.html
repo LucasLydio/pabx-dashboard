@@ -1,0 +1,73 @@
+<section class="calls-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Core Monitoring</p>
+      <h1>Calls</h1>
+    </div>
+
+    @if (data(); as snapshot) {
+      <div class="last-updated">
+        <span class="status-dot" [class.online]="snapshot.sourceAvailable"></span>
+        <span>{{ snapshot.lastUpdatedAt | date: 'mediumTime' }}</span>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state-panel">Loading calls...</div>
+  } @else if (error()) {
+    <div class="state-panel error">{{ error() }}</div>
+  } @else if (data(); as snapshot) {
+    <div class="summary-grid">
+      <article class="summary-card active">
+        <span>Active Calls</span>
+        <strong>{{ snapshot.summary.activeCalls }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Active Channels</span>
+        <strong>{{ snapshot.summary.activeChannels }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Calls Processed</span>
+        <strong>{{ snapshot.summary.callsProcessed }}</strong>
+      </article>
+    </div>
+
+    <section class="table-panel">
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>Endpoint</th>
+              <th>State</th>
+              <th>Location</th>
+              <th>Application</th>
+              <th>Driver</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (call of snapshot.items; track call.channel) {
+              <tr>
+                <td class="channel">{{ call.channel }}</td>
+                <td>{{ call.endpoint ?? 'Unavailable' }}</td>
+                <td>
+                  <span class="state-pill" [ngClass]="call.state.toLowerCase()">
+                    {{ call.state }}
+                  </span>
+                </td>
+                <td>{{ call.location }}</td>
+                <td>{{ applicationLabel(call) }}</td>
+                <td>{{ call.driver ?? 'Unavailable' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state">No active channels found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>
