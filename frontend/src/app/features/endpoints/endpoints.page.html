@@ -10,92 +10,89 @@
       </div>
     </div>
 
-    @if (data(); as snapshot) {
+    @if (data(); as lookup) {
       <div class="last-updated">
-        <span class="status-dot" [class.online]="snapshot.sourceAvailable"></span>
+        <span class="status-dot" [class.online]="lookup.sourceAvailable"></span>
         <app-icon name="clock" />
-        <span>{{ snapshot.lastUpdatedAt | date: 'mediumTime' }}</span>
+        <span>{{ lookup.lastUpdatedAt | date: 'mediumTime' }}</span>
       </div>
     }
   </header>
 
-  @if (loading()) {
-    <div class="state-panel">Loading endpoints...</div>
-  } @else if (error()) {
-    <div class="state-panel error">{{ error() }}</div>
-  } @else if (data(); as snapshot) {
-    <div class="summary-grid">
-      <article class="summary-card">
-        <span><app-icon name="endpoints" />Total Endpoints</span>
-        <strong>{{ snapshot.summary.total }}</strong>
-      </article>
-      <article class="summary-card available">
-        <span><app-icon name="status" />Available</span>
-        <strong>{{ snapshot.summary.available }}</strong>
-      </article>
-      <article class="summary-card unavailable">
-        <span><app-icon name="alert" />Unavailable</span>
-        <strong>{{ snapshot.summary.unavailable }}</strong>
-      </article>
-      <article class="summary-card">
-        <span><app-icon name="phones" />Extensions</span>
-        <strong>{{ snapshot.summary.numericExtensions }}</strong>
-      </article>
-      <article class="summary-card">
-        <span><app-icon name="activity" />Trunk or Service</span>
-        <strong>{{ snapshot.summary.nonNumericEndpoints }}</strong>
-      </article>
-      <article class="summary-card unknown">
-        <span><app-icon name="more" />Unknown</span>
-        <strong>{{ snapshot.summary.unknown }}</strong>
-      </article>
+  <section class="lookup-panel">
+    <div class="lookup-copy">
+      <span><app-icon name="search" />AoR Debug Lookup</span>
+      <p>Search one AoR at a time to inspect contact IP, qualify status, and RTT.</p>
     </div>
 
-    <section class="table-panel">
+    <div class="lookup-controls">
+      <label class="lookup-input">
+        <app-icon name="endpoints" />
+        <input
+          type="text"
+          placeholder="1100 or aor 1100"
+          [value]="aorInput()"
+          (input)="updateAorInput($event)"
+          (keyup.enter)="search()"
+        />
+      </label>
+      <button type="button" [disabled]="!canSearch()" (click)="search()">
+        <app-icon name="search" />
+        Search
+      </button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="state-panel error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="state-panel">Searching AoR...</div>
+  } @else if (data(); as lookup) {
+    <section class="result-panel" [ngClass]="lookup.sourceAvailable ? 'available' : 'unavailable'">
+      <div class="result-header">
+        <div>
+          <span>AoR</span>
+          <strong>{{ lookup.aorId }}</strong>
+        </div>
+        <span class="state-pill" [ngClass]="lookup.sourceAvailable ? 'available' : 'unavailable'">
+          {{ lookup.sourceAvailable ? 'Found' : 'Unavailable' }}
+        </span>
+      </div>
+
+      @if (lookup.contacts.length > 0) {
       <div class="table-responsive">
         <table class="table table-dark table-hover align-middle">
           <thead>
             <tr>
-              <th>Endpoint</th>
-              <th>Availability</th>
-              <th>Status</th>
-              <th>Classification</th>
               <th>IP Address</th>
               <th>Qualify</th>
               <th>RTT</th>
               <th>Quality</th>
-              <th>Channels</th>
+              <th>Contact URI</th>
             </tr>
           </thead>
           <tbody>
-            @for (endpoint of snapshot.items; track endpoint.id) {
+            @for (contact of lookup.contacts; track contact.contactUri) {
               <tr>
-                <td class="endpoint-id">{{ endpoint.id }}</td>
+                <td class="endpoint-id">{{ contact.ipAddress ?? 'Unavailable' }}</td>
+                <td>{{ contact.qualifyStatus }}</td>
+                <td>{{ rttLabel(contact.rttMs) }}</td>
                 <td>
-                  <span class="state-pill" [ngClass]="endpoint.availability">
-                    {{ availabilityLabel(endpoint.availability) }}
+                  <span class="quality-pill" [ngClass]="contact.rttQuality">
+                    {{ qualityLabel(contact.rttQuality) }}
                   </span>
                 </td>
-                <td>{{ endpoint.status }}</td>
-                <td>{{ classificationLabel(endpoint.classification) }}</td>
-                <td>{{ endpoint.ipAddress ?? 'Unavailable' }}</td>
-                <td>{{ endpoint.qualifyStatus ?? 'Unavailable' }}</td>
-                <td>{{ rttLabel(endpoint.rttMs) }}</td>
-                <td>
-                  <span class="quality-pill" [ngClass]="endpoint.rttQuality">
-                    {{ qualityLabel(endpoint.rttQuality) }}
-                  </span>
-                </td>
-                <td>{{ endpoint.channelCount }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="9" class="empty-state">No PJSIP endpoints found.</td>
+                <td>{{ contact.contactUri }}</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+      } @else {
+        <div class="empty-state">No contact details returned for this AoR.</div>
+      }
     </section>
   }
 </section>

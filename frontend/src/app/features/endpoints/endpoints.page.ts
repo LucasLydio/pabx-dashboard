@@ -1,11 +1,9 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppIconComponent } from '../../shared/components/app-icon/app-icon.component';
 import {
-  EndpointAvailability,
-  EndpointClassification,
-  EndpointMonitoringResponse,
+  EndpointAorLookupResponse,
   RttQuality,
 } from './models/endpoint-monitoring.model';
 import { EndpointsService } from './services/endpoints.service';
@@ -21,13 +19,24 @@ export class EndpointsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly endpointsService = inject(EndpointsService);
 
-  protected readonly data = signal<EndpointMonitoringResponse | null>(null);
+  protected readonly aorInput = signal('');
+  protected readonly data = signal<EndpointAorLookupResponse | null>(null);
   protected readonly error = signal<string | null>(null);
-  protected readonly loading = signal(true);
+  protected readonly loading = signal(false);
+  protected readonly canSearch = computed(() => this.isValidAor(this.normalizedAor()) && !this.loading());
 
-  constructor() {
+  protected search(): void {
+    const aorId = this.normalizedAor();
+
+    if (!this.isValidAor(aorId) || this.loading()) {
+      this.error.set('Use a valid AoR, for example 1100.');
+      return;
+    }
+
+    this.loading.set(true);
+    this.error.set(null);
     this.endpointsService
-      .watchEndpoints()
+      .lookupAor(aorId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
@@ -36,24 +45,14 @@ export class EndpointsPage {
           this.loading.set(false);
         },
         error: () => {
-          this.error.set('Endpoint monitoring data is unavailable.');
+          this.error.set('AoR lookup is unavailable.');
           this.loading.set(false);
         },
       });
   }
 
-  protected availabilityLabel(availability: EndpointAvailability): string {
-    const labels: Record<EndpointAvailability, string> = {
-      available: 'Available',
-      unavailable: 'Unavailable',
-      unknown: 'Unknown',
-    };
-
-    return labels[availability];
-  }
-
-  protected classificationLabel(classification: EndpointClassification): string {
-    return classification === 'extension' ? 'Extension' : 'Trunk or Service';
+  protected updateAorInput(event: Event): void {
+    this.aorInput.set((event.target as HTMLInputElement).value);
   }
 
   protected rttLabel(rttMs: number | null): string {
@@ -69,5 +68,13 @@ export class EndpointsPage {
     };
 
     return labels[quality];
+  }
+
+  private normalizedAor(): string {
+    return this.aorInput().trim().replace(/^aor\s+/i, '').replace(/[<>]/g, '');
+  }
+
+  private isValidAor(value: string): boolean {
+    return /^[A-Za-z0-9_.@-]{1,128}$/.test(value);
   }
 }

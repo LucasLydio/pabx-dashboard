@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
 import { UpdateSshProfileDto } from '../../integrations/asterisk/dto/update-ssh-profile.dto';
 import { ChannelMonitoringResponseDto } from './dto/channel-monitoring-response.dto';
 import { ConnectionStatusResponseDto } from './dto/connection-status-response.dto';
+import { EndpointAorLookupResponseDto } from './dto/endpoint-aor-lookup-response.dto';
 import { EndpointMonitoringResponseDto } from './dto/endpoint-monitoring-response.dto';
 import { PhoneMonitoringResponseDto } from './dto/phone-monitoring-response.dto';
 import { MonitoringService } from './monitoring.service';
@@ -18,6 +19,13 @@ export class MonitoringController {
   @Get('endpoints')
   getEndpoints(): Promise<EndpointMonitoringResponseDto> {
     return this.monitoringService.getEndpoints();
+  }
+
+  @Get('endpoints/aor/:aorId')
+  getEndpointAor(
+    @Param('aorId') aorId: string,
+  ): Promise<EndpointAorLookupResponseDto> {
+    return this.monitoringService.getEndpointAor(aorId);
   }
 
   @Get('connection')

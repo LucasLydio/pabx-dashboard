@@ -30,3 +30,19 @@ export interface EndpointMonitoringResponse {
   sourceAvailable: boolean;
   summary: EndpointMonitoringSummary;
 }
+
+export interface EndpointAorContact {
+  aorId: string;
+  contactUri: string;
+  ipAddress: string | null;
+  qualifyStatus: string;
+  rttMs: number | null;
+  rttQuality: RttQuality;
+}
+
+export interface EndpointAorLookupResponse {
+  aorId: string;
+  contacts: EndpointAorContact[];
+  lastUpdatedAt: string;
+  sourceAvailable: boolean;
+}

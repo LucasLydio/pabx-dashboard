@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ChannelMonitoringResponseDto } from './dto/channel-monitoring-response.dto';
 import { ConnectionStatusResponseDto } from './dto/connection-status-response.dto';
+import { EndpointAorLookupResponseDto } from './dto/endpoint-aor-lookup-response.dto';
 import { EndpointMonitoringResponseDto } from './dto/endpoint-monitoring-response.dto';
 import { PhoneMonitoringResponseDto } from './dto/phone-monitoring-response.dto';
 import { AsteriskSshProfile } from '../../integrations/asterisk/dto/asterisk-connection-status.dto';
@@ -12,6 +13,8 @@ import {
 import { PhoneMonitoringMapper } from './mappers/phone-monitoring.mapper';
 import { ChannelMonitoringMapper } from './mappers/channel-monitoring.mapper';
 import { EndpointMonitoringMapper } from './mappers/endpoint-monitoring.mapper';
+import { parsePjsipShowAorContacts } from '../../integrations/asterisk/parsers/asterisk-output.parsers';
+import { RttQuality } from './entities/endpoint-monitoring.entity';
 
 @Injectable()
 export class MonitoringService {
@@ -51,6 +54,23 @@ export class MonitoringService {
     };
   }
 
+  async getEndpointAor(aorId: string): Promise<EndpointAorLookupResponseDto> {
+    const result = await this.asteriskService.executePjsipShowAor(aorId.trim());
+    const contacts = result.success
+      ? parsePjsipShowAorContacts(aorId.trim(), result.stdout)
+      : [];
+
+    return {
+      aorId: aorId.trim(),
+      contacts: contacts.map((contact) => ({
+        ...contact,
+        rttQuality: this.rttQuality(contact.rttMs),
+      })),
+      sourceAvailable: result.success,
+      lastUpdatedAt: new Date().toISOString(),
+    };
+  }
+
   getConnectionStatus(): ConnectionStatusResponseDto {
     return {
       ...this.asteriskService.getConnectionStatus(),
@@ -75,5 +95,21 @@ export class MonitoringService {
       sourceAvailable: snapshot.sourceAvailable,
       lastUpdatedAt: new Date().toISOString(),
     };
+  }
+
+  private rttQuality(rttMs: number | null): RttQuality {
+    if (rttMs === null) {
+      return 'unknown';
+    }
+
+    if (rttMs < 80) {
+      return 'good';
+    }
+
+    if (rttMs <= 150) {
+      return 'warning';
+    }
+
+    return 'critical';
   }
 }
