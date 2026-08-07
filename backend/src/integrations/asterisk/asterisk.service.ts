@@ -53,7 +53,7 @@ export class AsteriskService {
 
     return this.executeWhitelisted(
       AsteriskCommandKey.PjsipShowAor,
-      `asterisk -rx "pjsip show aor ${aorId}"`,
+      `sudo asterisk -rx "pjsip show aor ${aorId}"`,
     );
   }
 

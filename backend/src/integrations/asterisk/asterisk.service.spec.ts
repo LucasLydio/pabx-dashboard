@@ -2,10 +2,18 @@ import { describe, it } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { ConfigService } from '@nestjs/config';
 import { OperationalLogger } from '../../common/logging/operational-logger.service';
-import { AsteriskCommandKey } from './asterisk-command.enum';
+import { ASTERISK_COMMANDS, AsteriskCommandKey } from './asterisk-command.enum';
 import { AsteriskService } from './asterisk.service';
 
 describe('AsteriskService', () => {
+  it('runs Asterisk CLI monitoring commands with sudo', () => {
+    assert.equal(
+      ASTERISK_COMMANDS[AsteriskCommandKey.PjsipShowEndpoints],
+      'sudo asterisk -rx "pjsip show endpoints"',
+    );
+    assert.equal(ASTERISK_COMMANDS[AsteriskCommandKey.LinuxMemory], 'free -m');
+  });
+
   it('returns a safe typed response when the configured private key is missing', async () => {
     const logs: unknown[] = [];
     const configService = new ConfigService({
