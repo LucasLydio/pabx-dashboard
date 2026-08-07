@@ -9,9 +9,41 @@ describe('AsteriskService', () => {
   it('runs Asterisk CLI monitoring commands with sudo', () => {
     assert.equal(
       ASTERISK_COMMANDS[AsteriskCommandKey.PjsipShowEndpoints],
-      'sudo asterisk -rx "pjsip show endpoints"',
+      'sudo -S -p "" asterisk -rx "pjsip show endpoints"',
     );
     assert.equal(ASTERISK_COMMANDS[AsteriskCommandKey.LinuxMemory], 'free -m');
+  });
+
+  it('resolves the configured password only for sudo stdin commands', () => {
+    const service = new AsteriskService(
+      new ConfigService({
+        asterisk: {
+          sshEnabled: true,
+          sshHost: '10.0.0.10',
+          sshProfile: 'admin',
+          sshProfiles: {
+            admin: {
+              username: 'admin_user_secret',
+              password: 'admin_password_secret',
+            },
+          },
+        },
+      }),
+      { logCommand: () => undefined } as unknown as OperationalLogger,
+    );
+
+    assert.equal(
+      (service as unknown as { resolveSudoPassword: (command: string) => string | null }).resolveSudoPassword(
+        ASTERISK_COMMANDS[AsteriskCommandKey.CoreShowChannels],
+      ),
+      'admin_password_secret',
+    );
+    assert.equal(
+      (service as unknown as { resolveSudoPassword: (command: string) => string | null }).resolveSudoPassword(
+        ASTERISK_COMMANDS[AsteriskCommandKey.LinuxDisk],
+      ),
+      null,
+    );
   });
 
   it('returns a safe typed response when the configured private key is missing', async () => {

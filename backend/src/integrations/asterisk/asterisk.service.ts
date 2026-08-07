@@ -53,7 +53,7 @@ export class AsteriskService {
 
     return this.executeWhitelisted(
       AsteriskCommandKey.PjsipShowAor,
-      `sudo asterisk -rx "pjsip show aor ${aorId}"`,
+      `sudo -S -p "" asterisk -rx "pjsip show aor ${aorId}"`,
     );
   }
 
@@ -149,6 +149,7 @@ export class AsteriskService {
 
   private executeOnce(commandKey: AsteriskCommandKey, command: string): Promise<AsteriskCommandResult> {
     const startedAt = Date.now();
+    const sudoPassword = this.resolveSudoPassword(command);
 
     return new Promise((resolve, reject) => {
       const client = new Client();
@@ -189,6 +190,10 @@ export class AsteriskService {
               .stderr.on('data', (chunk: Buffer) => {
                 stderr += chunk.toString('utf8');
               });
+
+            if (sudoPassword !== null) {
+              stream.end(`${sudoPassword}\n`);
+            }
           });
         })
         .on('error', (error) => {
@@ -197,6 +202,15 @@ export class AsteriskService {
         })
         .connect(this.buildSshConfig());
     });
+  }
+
+  private resolveSudoPassword(command: string): string | null {
+    if (!command.startsWith('sudo -S ')) {
+      return null;
+    }
+
+    const credentials = this.resolveCredentials();
+    return credentials.authMethod === 'password' ? (credentials.password ?? '') : '';
   }
 
   private buildSshConfig(): ConnectConfig {
