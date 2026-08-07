@@ -2,9 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { AsteriskCommandKey } from '../../../integrations/asterisk/asterisk-command.enum';
 import { AsteriskService } from '../../../integrations/asterisk/asterisk.service';
 import {
+  AsteriskAorContactDto,
+  AsteriskContactDto,
+  AsteriskEndpointDto,
+} from '../../../integrations/asterisk/dto/asterisk-health.dto';
+import {
   parseCoreShowChannelItems,
   parseCoreShowChannels,
-  parsePjsipShowAorContacts,
   parsePjsipShowContacts,
   parsePjsipShowEndpoints,
 } from '../../../integrations/asterisk/parsers/asterisk-output.parsers';
@@ -30,14 +34,17 @@ export class AsteriskMonitoringRepository implements MonitoringRepository {
   }
 
   async getEndpointSnapshot(): Promise<EndpointMonitoringSnapshot> {
-    const result = await this.asteriskService.execute(AsteriskCommandKey.PjsipShowEndpoints);
-    const endpoints = parsePjsipShowEndpoints(result.stdout);
-    const aorContactsByEndpointId = await this.getAorContactsByEndpointId(endpoints.map((endpoint) => endpoint.id));
+    const [endpointsResult, contactsResult] = await Promise.all([
+      this.asteriskService.execute(AsteriskCommandKey.PjsipShowEndpoints),
+      this.asteriskService.execute(AsteriskCommandKey.PjsipShowContacts),
+    ]);
+    const endpoints = parsePjsipShowEndpoints(endpointsResult.stdout);
+    const contacts = parsePjsipShowContacts(contactsResult.stdout);
 
     return {
       endpoints,
-      aorContactsByEndpointId,
-      sourceAvailable: result.success,
+      aorContactsByEndpointId: this.getContactDetailsByEndpointId(endpoints, contacts),
+      sourceAvailable: endpointsResult.success || contactsResult.success,
     };
   }
 
@@ -54,14 +61,28 @@ export class AsteriskMonitoringRepository implements MonitoringRepository {
     };
   }
 
-  private async getAorContactsByEndpointId(endpointIds: string[]): Promise<Record<string, ReturnType<typeof parsePjsipShowAorContacts>>> {
-    const entries = await Promise.all(
-      endpointIds.map(async (endpointId) => {
-        const result = await this.asteriskService.executePjsipShowAor(endpointId);
-        return [endpointId, result.success ? parsePjsipShowAorContacts(endpointId, result.stdout) : []] as const;
-      }),
-    );
+  private getContactDetailsByEndpointId(
+    endpoints: AsteriskEndpointDto[],
+    contacts: AsteriskContactDto[],
+  ): Record<string, AsteriskAorContactDto[]> {
+    const endpointIds = new Set(endpoints.map((endpoint) => endpoint.id));
+    const detailsByEndpointId: Record<string, AsteriskAorContactDto[]> = {};
 
-    return Object.fromEntries(entries);
+    for (const contact of contacts) {
+      if (!endpointIds.has(contact.endpointId)) {
+        continue;
+      }
+
+      detailsByEndpointId[contact.endpointId] ??= [];
+      detailsByEndpointId[contact.endpointId].push({
+        aorId: contact.endpointId,
+        contactUri: contact.uri,
+        ipAddress: contact.ip,
+        qualifyStatus: contact.status,
+        rttMs: contact.latencyMs,
+      });
+    }
+
+    return detailsByEndpointId;
   }
 }
