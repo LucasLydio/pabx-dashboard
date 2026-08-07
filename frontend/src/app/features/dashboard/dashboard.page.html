@@ -128,12 +128,14 @@
 
   @if (toast(); as message) {
     <div class="toast-stack" aria-live="polite">
-      <div class="toast-message">{{ message }}</div>
+      <div class="toast-message">
+        <app-icon name="alert" /> {{ message }}
+      </div>
     </div>
   }
 
   <button class="refresh-fab" type="button" [disabled]="refreshing()" (click)="refreshNow()">
     <app-icon name="refresh" />
-    {{ refreshing() ? 'Refreshing' : 'Refresh' }}
+    {{ refreshing() ? 'Refreshing' : '' }}
   </button>
 </section>
