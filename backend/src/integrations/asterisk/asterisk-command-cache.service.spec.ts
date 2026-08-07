@@ -1,0 +1,61 @@
+import { describe, it } from 'node:test';
+import * as assert from 'node:assert/strict';
+import { AsteriskCommandKey } from './asterisk-command.enum';
+import { AsteriskCommandCacheService } from './asterisk-command-cache.service';
+import { AsteriskCommandResult } from './interfaces/asterisk-command-result.interface';
+
+const result = (stdout: string, success = true): AsteriskCommandResult => ({
+  commandKey: AsteriskCommandKey.CoreShowUptime,
+  durationMs: 1,
+  stderr: '',
+  stdout,
+  success,
+});
+
+describe('AsteriskCommandCacheService', () => {
+  it('returns cached successful command results inside the ttl', async () => {
+    const cache = new AsteriskCommandCacheService();
+    let calls = 0;
+
+    const first = await cache.getOrRun('admin:uptime', 10_000, async () => {
+      calls += 1;
+      return result('first');
+    });
+    const second = await cache.getOrRun('admin:uptime', 10_000, async () => {
+      calls += 1;
+      return result('second');
+    });
+
+    assert.equal(first.stdout, 'first');
+    assert.equal(second.stdout, 'first');
+    assert.equal(calls, 1);
+  });
+
+  it('shares an in-flight command without caching failures', async () => {
+    const cache = new AsteriskCommandCacheService();
+    let calls = 0;
+    let release = (): void => undefined;
+
+    const first = cache.getOrRun('admin:endpoints', 10_000, async () => {
+      calls += 1;
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return result('timeout', false);
+    });
+    const second = cache.getOrRun('admin:endpoints', 10_000, async () => result('ignored'));
+
+    release();
+
+    assert.equal((await first).success, false);
+    assert.equal((await second).success, false);
+
+    const third = await cache.getOrRun('admin:endpoints', 10_000, async () => {
+      calls += 1;
+      return result('recovered');
+    });
+
+    assert.equal(third.stdout, 'recovered');
+    assert.equal(calls, 2);
+  });
+});

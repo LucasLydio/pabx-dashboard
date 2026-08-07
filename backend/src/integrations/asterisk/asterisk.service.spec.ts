@@ -3,6 +3,7 @@ import * as assert from 'node:assert/strict';
 import { ConfigService } from '@nestjs/config';
 import { OperationalLogger } from '../../common/logging/operational-logger.service';
 import { ASTERISK_COMMANDS, AsteriskCommandKey } from './asterisk-command.enum';
+import { AsteriskCommandCacheService } from './asterisk-command-cache.service';
 import { AsteriskService } from './asterisk.service';
 
 describe('AsteriskService', () => {
@@ -30,6 +31,7 @@ describe('AsteriskService', () => {
         },
       }),
       { logCommand: () => undefined } as unknown as OperationalLogger,
+      new AsteriskCommandCacheService(),
     );
 
     assert.equal(
@@ -59,7 +61,7 @@ describe('AsteriskService', () => {
     const logger = {
       logCommand: (entry: unknown) => logs.push(entry),
     } as unknown as OperationalLogger;
-    const service = new AsteriskService(configService, logger);
+    const service = new AsteriskService(configService, logger, new AsteriskCommandCacheService());
 
     const result = await service.execute(AsteriskCommandKey.CoreShowUptime);
 
@@ -81,7 +83,7 @@ describe('AsteriskService', () => {
     const logger = {
       logCommand: () => undefined,
     } as unknown as OperationalLogger;
-    const service = new AsteriskService(configService, logger);
+    const service = new AsteriskService(configService, logger, new AsteriskCommandCacheService());
 
     const result = service.getConnectionStatus();
 
@@ -113,6 +115,7 @@ describe('AsteriskService', () => {
         },
       }),
       { logCommand: () => undefined } as unknown as OperationalLogger,
+      new AsteriskCommandCacheService(),
     );
 
     const result = service.getConnectionStatus();
@@ -147,6 +150,7 @@ describe('AsteriskService', () => {
         },
       }),
       { logCommand: () => undefined } as unknown as OperationalLogger,
+      new AsteriskCommandCacheService(),
     );
 
     const result = service.setActiveProfile('admin');
@@ -176,6 +180,7 @@ describe('AsteriskService', () => {
         },
       }),
       { logCommand: () => undefined } as unknown as OperationalLogger,
+      new AsteriskCommandCacheService(),
     );
 
     const result = service.getConnectionStatus();

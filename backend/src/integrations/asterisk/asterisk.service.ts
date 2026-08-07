@@ -8,6 +8,7 @@ import {
   AsteriskCommandKey,
   StaticAsteriskCommandKey,
 } from './asterisk-command.enum';
+import { AsteriskCommandCacheService } from './asterisk-command-cache.service';
 import { AsteriskConnectionStatusDto } from './dto/asterisk-connection-status.dto';
 import {
   AsteriskSshAuthMethod,
@@ -31,6 +32,7 @@ export class AsteriskService {
   constructor(
     private readonly configService: ConfigService,
     private readonly operationalLogger: OperationalLogger,
+    private readonly commandCache: AsteriskCommandCacheService,
   ) {
     this.activeProfile = this.normalizeProfile(
       this.configService.get<string>('asterisk.sshProfile'),
@@ -106,7 +108,11 @@ export class AsteriskService {
     }
 
     try {
-      const result = await this.executeWithRetry(commandKey, command);
+      const result = await this.commandCache.getOrRun(
+        this.cacheKey(commandKey, command),
+        this.configService.get<number>('asterisk.commandCacheTtlMs') ?? 10_000,
+        () => this.executeWithRetry(commandKey, command),
+      );
       this.operationalLogger.logCommand({
         commandKey,
         durationMs: Date.now() - startedAt,
@@ -259,6 +265,10 @@ export class AsteriskService {
     }
 
     return null;
+  }
+
+  private cacheKey(commandKey: AsteriskCommandKey, command: string): string {
+    return `${this.activeProfile}:${commandKey}:${command}`;
   }
 
   private canReadFile(path: string): boolean {
