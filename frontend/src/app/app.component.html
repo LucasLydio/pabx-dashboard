@@ -2,7 +2,7 @@
   <div class="workspace">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img src="asterisk.ico" alt="logo" width="auto" height="30" />
         <span class="brand-name">Asterisk PABX</span>
       </div>
 
@@ -23,19 +23,27 @@
       <aside class="side-menu">
         <nav class="menu-list" aria-label="Main">
           @for (item of mainNavigation; track item.label) {
-            <a class="menu-link" [routerLink]="item.path" routerLinkActive="active">
-              <app-icon [name]="item.icon" />
-              {{ item.label }}
-            </a>
+          <a
+            class="menu-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+          >
+            <app-icon [name]="item.icon" />
+            {{ item.label }}
+          </a>
           }
         </nav>
 
         <nav class="menu-list utility" aria-label="Utility">
           @for (item of utilityNavigation; track item.label) {
-            <a class="menu-link" [routerLink]="item.path" routerLinkActive="active">
-              <app-icon [name]="item.icon" />
-              {{ item.label }}
-            </a>
+          <a
+            class="menu-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+          >
+            <app-icon [name]="item.icon" />
+            {{ item.label }}
+          </a>
           }
         </nav>
       </aside>
@@ -48,10 +56,10 @@
 
   <nav class="bottom-nav" aria-label="Mobile primary">
     @for (item of navigation; track item.label) {
-      <a class="bottom-link" [routerLink]="item.path" routerLinkActive="active">
-        <app-icon [name]="item.icon" />
-        {{ item.label }}
-      </a>
+    <a class="bottom-link" [routerLink]="item.path" routerLinkActive="active">
+      <app-icon [name]="item.icon" />
+      {{ item.label }}
+    </a>
     }
   </nav>
 </div>

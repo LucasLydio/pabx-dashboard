@@ -1,12 +1,12 @@
 .app-shell {
-  min-height: 100vh;
-  padding: 0.5rem;
+  // min-height: 70vh;
+  // padding: 0.5rem;
   background: var(--app-bg);
   color: var(--app-text);
 }
 
 .workspace {
-  min-height: calc(100vh - 1rem);
+  // min-height: calc(100vh - 1rem);
   border: 1px solid var(--app-border-strong);
   border-radius: var(--radius-card);
   background: var(--app-shell);
@@ -34,7 +34,20 @@
   height: 22px;
   display: inline-block;
   background: var(--accent);
-  clip-path: polygon(0 25%, 48% 25%, 38% 60%, 66% 60%, 78% 25%, 100% 25%, 82% 100%, 55% 100%, 62% 74%, 34% 74%, 26% 100%, 0 100%);
+  clip-path: polygon(
+    0 25%,
+    48% 25%,
+    38% 60%,
+    66% 60%,
+    78% 25%,
+    100% 25%,
+    82% 100%,
+    55% 100%,
+    62% 74%,
+    34% 74%,
+    26% 100%,
+    0 100%
+  );
 }
 
 .brand-name {
