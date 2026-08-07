@@ -1,6 +1,7 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppIconComponent } from '../../shared/components/app-icon/app-icon.component';
 import {
   ConnectionChecklistItem,
   ConnectionStatusResponse,
@@ -13,7 +14,7 @@ import { SettingsService } from './services/settings.service';
 @Component({
   selector: 'app-settings-page',
   standalone: true,
-  imports: [DatePipe, NgClass],
+  imports: [DatePipe, NgClass, AppIconComponent],
   templateUrl: './settings.page.html',
   styleUrl: './settings.page.scss',
 })

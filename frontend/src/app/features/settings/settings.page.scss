@@ -12,8 +12,6 @@
 
 .eyebrow {
   color: var(--muted-text);
-  font-size: 0.78rem;
-  font-weight: 700;
   letter-spacing: 0;
   margin: 0 0 0.25rem;
   text-transform: uppercase;
@@ -26,12 +24,10 @@ p {
 }
 
 h1 {
-  font-size: clamp(2rem, 2.8vw, 3rem);
   letter-spacing: 0;
 }
 
 h2 {
-  font-size: 1rem;
 }
 
 .last-updated {
@@ -39,7 +35,6 @@ h2 {
   align-items: center;
   gap: 0.5rem;
   color: var(--muted-text);
-  font-size: 0.95rem;
 }
 
 .status-dot,
@@ -83,7 +78,6 @@ h2 {
 }
 
 .status-panel strong {
-  font-size: 2rem;
   line-height: 1;
 }
 
@@ -130,7 +124,6 @@ h2 {
 }
 
 .profile-option span {
-  font-weight: 800;
 }
 
 .profile-option small {

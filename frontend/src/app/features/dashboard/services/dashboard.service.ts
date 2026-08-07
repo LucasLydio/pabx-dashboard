@@ -14,4 +14,8 @@ export class DashboardService {
   watchDashboard(): Observable<DashboardResponse> {
     return this.pollingService.poll(() => this.apiService.get<DashboardResponse>('/dashboard'));
   }
+
+  fetchDashboard(): Observable<DashboardResponse> {
+    return this.apiService.get<DashboardResponse>('/dashboard');
+  }
 }

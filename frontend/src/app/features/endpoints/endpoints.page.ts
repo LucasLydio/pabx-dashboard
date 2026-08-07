@@ -1,6 +1,7 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppIconComponent } from '../../shared/components/app-icon/app-icon.component';
 import {
   EndpointAvailability,
   EndpointClassification,
@@ -12,7 +13,7 @@ import { EndpointsService } from './services/endpoints.service';
 @Component({
   selector: 'app-endpoints-page',
   standalone: true,
-  imports: [DatePipe, NgClass],
+  imports: [DatePipe, NgClass, AppIconComponent],
   templateUrl: './endpoints.page.html',
   styleUrl: './endpoints.page.scss',
 })

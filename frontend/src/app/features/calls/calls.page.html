@@ -1,13 +1,19 @@
 <section class="calls-page">
   <header class="page-header">
-    <div>
-      <p class="eyebrow">Core Monitoring</p>
-      <h1>Calls</h1>
+    <div class="title-block">
+      <span class="title-icon">
+        <app-icon name="calls" />
+      </span>
+      <div>
+        <p class="eyebrow">Core Monitoring</p>
+        <h1>Calls</h1>
+      </div>
     </div>
 
     @if (data(); as snapshot) {
       <div class="last-updated">
         <span class="status-dot" [class.online]="snapshot.sourceAvailable"></span>
+        <app-icon name="clock" />
         <span>{{ snapshot.lastUpdatedAt | date: 'mediumTime' }}</span>
       </div>
     }
@@ -20,15 +26,15 @@
   } @else if (data(); as snapshot) {
     <div class="summary-grid">
       <article class="summary-card active">
-        <span>Active Calls</span>
+        <span><app-icon name="calls" />Active Calls</span>
         <strong>{{ snapshot.summary.activeCalls }}</strong>
       </article>
       <article class="summary-card">
-        <span>Active Channels</span>
+        <span><app-icon name="activity" />Active Channels</span>
         <strong>{{ snapshot.summary.activeChannels }}</strong>
       </article>
       <article class="summary-card">
-        <span>Calls Processed</span>
+        <span><app-icon name="status" />Calls Processed</span>
         <strong>{{ snapshot.summary.callsProcessed }}</strong>
       </article>
     </div>

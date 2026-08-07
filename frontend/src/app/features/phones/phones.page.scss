@@ -12,8 +12,6 @@
 
 .eyebrow {
   color: var(--muted-text);
-  font-size: 0.78rem;
-  font-weight: 700;
   letter-spacing: 0;
   margin: 0 0 0.25rem;
   text-transform: uppercase;
@@ -21,7 +19,6 @@
 
 h1 {
   margin: 0;
-  font-size: clamp(2rem, 2.8vw, 3rem);
   letter-spacing: 0;
 }
 
@@ -30,7 +27,6 @@ h1 {
   align-items: center;
   gap: 0.5rem;
   color: var(--muted-text);
-  font-size: 0.95rem;
 }
 
 .status-dot {
@@ -81,12 +77,9 @@ h1 {
 
 .summary-card span {
   color: var(--muted-text);
-  font-size: 0.9rem;
-  font-weight: 700;
 }
 
 .summary-card strong {
-  font-size: 2rem;
   line-height: 1;
 }
 
@@ -102,8 +95,6 @@ h1 {
 
 th {
   color: var(--muted-text);
-  font-size: 0.8rem;
-  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -115,7 +106,6 @@ th {
 
 .extension {
   color: var(--app-text);
-  font-weight: 800;
 }
 
 .state-pill {
@@ -124,8 +114,6 @@ th {
   justify-content: center;
   border-radius: 8px;
   padding: 0.3rem 0.55rem;
-  font-size: 0.82rem;
-  font-weight: 800;
 }
 
 .state-pill.registered {

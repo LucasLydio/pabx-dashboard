@@ -1,6 +1,7 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppIconComponent } from '../../shared/components/app-icon/app-icon.component';
 import {
   PhoneMonitoringItem,
   PhoneMonitoringResponse,
@@ -11,7 +12,7 @@ import { PhonesService } from './services/phones.service';
 @Component({
   selector: 'app-phones-page',
   standalone: true,
-  imports: [DatePipe, NgClass],
+  imports: [DatePipe, NgClass, AppIconComponent],
   templateUrl: './phones.page.html',
   styleUrl: './phones.page.scss',
 })

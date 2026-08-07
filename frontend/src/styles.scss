@@ -1,12 +1,49 @@
 @import 'bootstrap/scss/bootstrap';
 
 :root {
-  color-scheme: dark;
-  --app-bg: #12181f;
-  --panel-bg: #1a222c;
-  --app-border: #303b48;
-  --app-text: #edf2f7;
-  --muted-text: #9ba8b5;
+  color-scheme: light;
+
+  --app-bg: #f3f4f6;
+  --app-shell: #fafafa;
+  --panel-bg: #ffffff;
+  --panel-muted: #f8f9fb;
+  --panel-tint: #f0f7ff;
+
+  --app-border: #ebeae5;
+  --app-border-strong: #dbdbd1;
+
+  --app-text: #111827;
+  --muted-text: #4b5563;
+  --faint-text: #6b7280;
+
+  --accent: #9b8220;
+  --accent-strong: #584a12;
+  --accent-soft: #fffcef;
+
+  --success: #10b981;
+  --success-soft: #ecfdf5;
+  
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  
+  --info: #e7c22f;
+  --info-soft: #fffcef;
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --radius-card: .2rem;
+  --radius-control: .5rem;
+  --font-family-ui: "Montserrat", Arial, Helvetica, sans-serif;
+  --font-size-xxs: 0.75rem;
+  --font-size-xs: 0.875rem;
+  --font-size-sm: .9rem;
+  --font-size-md: 1.15rem;
+  --font-size-lg: 1.2rem;
+  --font-size-xl: 1.45rem;
+  --font-size-xxl: 1.6rem;
+  --font-size-3xl: 2.05rem;
+  --font-weight-ui: 500;
 }
 
 * {
@@ -18,10 +55,173 @@ body {
   min-width: 320px;
   background: var(--app-bg);
   color: var(--app-text);
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-family-ui);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-ui);
 }
 
 a {
+  color: inherit;
   text-decoration: none;
+}
+
+h1 {
+  font-size: var(--font-size-lg);
+}
+
+h2 {
+  font-size: var(--font-size-md);
+}
+
+h3 {
+  font-size: var(--font-size-sm);
+}
+
+h4 {
+  font-size: var(--font-size-lg);
+}
+
+h5 {
+  font-size: var(--font-size-md);
+}
+
+h6,
+article,
+p,
+a,
+button,
+input {
+  font-size: var(--font-size-sm);
+}
+
+small {
+  font-size: var(--font-size-xs);
+}
+
+span,
+i,
+strong {
+  font-size: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+input,
+strong,
+th {
+  font-weight: var(--font-weight-ui);
+}
+
+.brand-name,
+.menu-link,
+.bottom-link,
+.operator-avatar,
+.metric-label,
+.metric-badge,
+.row-actions,
+.sheet-tabs,
+.sheet-header p,
+.event-row,
+.health-row,
+.alert-row,
+.sheet-input,
+.toast-message,
+.refresh-fab,
+.summary-card span,
+.summary-card strong,
+.state-pill,
+.quality-pill,
+.extension,
+.endpoint-id,
+.channel,
+.profile-option span,
+.checklist-row,
+.last-updated,
+.eyebrow {
+  font-weight: var(--font-weight-ui);
+}
+
+.brand-name,
+.summary-card strong,
+.metric-value,
+.status-panel strong {
+  font-size: var(--font-size-md);
+}
+
+.eyebrow,
+.metric-badge,
+th,
+.state-pill,
+.quality-pill,
+.bottom-link,
+.operator-avatar {
+  font-size: var(--font-size-xxs);
+}
+
+.metric-label,
+.row-actions,
+.sheet-tabs,
+.sheet-header p,
+.alert-row,
+.sheet-input,
+.top-search,
+.event-row,
+.health-row,
+.summary-card span,
+.profile-option small {
+  font-size: var(--font-size-xs);
+}
+
+.menu-link,
+.last-updated,
+.checklist-row,
+.profile-option,
+.toast-message,
+.refresh-fab {
+  font-size: var(--font-size-sm);
+}
+
+.title-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.title-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-control);
+  background: var(--panel-bg);
+  color: var(--accent);
+}
+
+.title-icon app-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.last-updated app-icon,
+.summary-card span app-icon,
+.status-panel span app-icon,
+.panel-header h2 app-icon,
+.profile-option span app-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.summary-card span,
+.status-panel span,
+.panel-header h2,
+.profile-option span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }

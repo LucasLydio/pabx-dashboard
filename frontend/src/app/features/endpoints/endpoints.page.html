@@ -1,13 +1,19 @@
 <section class="endpoints-page">
   <header class="page-header">
-    <div>
-      <p class="eyebrow">PJSIP Monitoring</p>
-      <h1>Endpoints</h1>
+    <div class="title-block">
+      <span class="title-icon">
+        <app-icon name="endpoints" />
+      </span>
+      <div>
+        <p class="eyebrow">PJSIP Monitoring</p>
+        <h1>Endpoints</h1>
+      </div>
     </div>
 
     @if (data(); as snapshot) {
       <div class="last-updated">
         <span class="status-dot" [class.online]="snapshot.sourceAvailable"></span>
+        <app-icon name="clock" />
         <span>{{ snapshot.lastUpdatedAt | date: 'mediumTime' }}</span>
       </div>
     }
@@ -20,27 +26,27 @@
   } @else if (data(); as snapshot) {
     <div class="summary-grid">
       <article class="summary-card">
-        <span>Total Endpoints</span>
+        <span><app-icon name="endpoints" />Total Endpoints</span>
         <strong>{{ snapshot.summary.total }}</strong>
       </article>
       <article class="summary-card available">
-        <span>Available</span>
+        <span><app-icon name="status" />Available</span>
         <strong>{{ snapshot.summary.available }}</strong>
       </article>
       <article class="summary-card unavailable">
-        <span>Unavailable</span>
+        <span><app-icon name="alert" />Unavailable</span>
         <strong>{{ snapshot.summary.unavailable }}</strong>
       </article>
       <article class="summary-card">
-        <span>Extensions</span>
+        <span><app-icon name="phones" />Extensions</span>
         <strong>{{ snapshot.summary.numericExtensions }}</strong>
       </article>
       <article class="summary-card">
-        <span>Trunk or Service</span>
+        <span><app-icon name="activity" />Trunk or Service</span>
         <strong>{{ snapshot.summary.nonNumericEndpoints }}</strong>
       </article>
       <article class="summary-card unknown">
-        <span>Unknown</span>
+        <span><app-icon name="more" />Unknown</span>
         <strong>{{ snapshot.summary.unknown }}</strong>
       </article>
     </div>

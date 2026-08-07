@@ -2,50 +2,79 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">Asterisk 21 Monitoring</p>
-      <h1>Dashboard</h1>
+      <h1>Operations Dashboard</h1>
     </div>
 
     @if (dashboard(); as data) {
       <div class="last-updated">
         <span class="status-dot" [ngClass]="data.asteriskStatus"></span>
-        <span>{{ data.lastUpdatedAt | date: 'mediumTime' }}</span>
+        <span>Updated {{ data.lastUpdatedAt | date: 'mediumTime' }}</span>
       </div>
     }
   </header>
 
   @if (loading()) {
-    <div class="state-panel">Loading dashboard...</div>
+    <div class="metric-grid">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <article class="metric-card placeholder-card">
+          <span></span>
+          <strong></strong>
+        </article>
+      }
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel placeholder-panel"></section>
+      <aside class="status-sheet placeholder-panel"></aside>
+    </div>
   } @else if (error()) {
     <div class="state-panel error">{{ error() }}</div>
   } @else if (dashboard(); as data) {
     <div class="metric-grid">
       @for (metric of metricCards(); track metric.label) {
         <article class="metric-card" [ngClass]="metric.status">
-          <span class="metric-label">{{ metric.label }}</span>
+          <div class="metric-topline">
+            <span class="metric-label">{{ metric.label }}</span>
+            <span class="metric-badge">{{ statusLabel(metric.status) }}</span>
+          </div>
           <strong class="metric-value">{{ formatMetric(metric) }}</strong>
         </article>
       }
     </div>
 
-    <div class="detail-grid">
-      <section class="panel">
+    <div class="dashboard-grid">
+      <section class="panel operations-panel">
         <div class="panel-header">
           <h2>Recent Events</h2>
+          <button class="panel-action" type="button" aria-label="More event actions">
+            <app-icon name="more" />
+          </button>
         </div>
 
         <div class="event-list">
           @for (event of data.recentEvents; track event.description + event.occurredAt) {
             <div class="event-row" [ngClass]="event.severity">
-              <span>{{ event.description }}</span>
-              <time>{{ event.occurredAt | date: 'shortTime' }}</time>
+              <div>
+                <span class="event-dot"></span>
+                <span>{{ event.description }}</span>
+              </div>
+              <div class="row-actions">
+                <time>{{ event.occurredAt | date: 'shortTime' }}</time>
+                <button type="button" aria-label="More event options">
+                  <app-icon name="more" />
+                </button>
+              </div>
             </div>
           }
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel health-panel">
         <div class="panel-header">
           <h2>System Health</h2>
+          <button class="panel-action" type="button" aria-label="More health actions">
+            <app-icon name="more" />
+          </button>
         </div>
 
         <div class="health-list">
@@ -58,17 +87,53 @@
         </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-header">
-          <h2>Alerts</h2>
+      <aside class="status-sheet">
+        <div class="sheet-header">
+          <span class="sheet-icon">
+            <app-icon name="status" />
+          </span>
+          <h2>Asterisk Status</h2>
+          <p>{{ data.asteriskStatus === 'online' ? 'Online' : 'Offline' }}</p>
         </div>
 
-        <div class="alert-list">
+        <div class="quick-links">
+          <a routerLink="/calls"><app-icon name="calls" />Calls</a>
+          <a routerLink="/phones"><app-icon name="phones" />Phones</a>
+          <a routerLink="/endpoints"><app-icon name="endpoints" />Endpoints</a>
+          <a routerLink="/settings"><app-icon name="settings" />Settings</a>
+        </div>
+
+        <div class="sheet-tabs">
+          <span class="active">Alerts</span>
+          <span>Health</span>
+          <span>Events</span>
+        </div>
+
+        <div class="alert-list" aria-label="Alerts">
           @for (alert of data.alerts; track alert.message) {
             <div class="alert-row" [ngClass]="alert.severity">{{ alert.message }}</div>
           }
         </div>
-      </section>
+
+        <div class="sheet-input">
+          <app-icon name="search" />
+          <span>Filter status...</span>
+          <button type="button" aria-label="More search options">
+            <app-icon name="more" />
+          </button>
+        </div>
+      </aside>
     </div>
   }
+
+  @if (toast(); as message) {
+    <div class="toast-stack" aria-live="polite">
+      <div class="toast-message">{{ message }}</div>
+    </div>
+  }
+
+  <button class="refresh-fab" type="button" [disabled]="refreshing()" (click)="refreshNow()">
+    <app-icon name="refresh" />
+    {{ refreshing() ? 'Refreshing' : 'Refresh' }}
+  </button>
 </section>

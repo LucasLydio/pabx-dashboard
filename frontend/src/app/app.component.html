@@ -1,26 +1,57 @@
 <div class="app-shell">
-  <aside class="sidebar">
-    <div class="brand">
-      <span class="brand-mark">PBX</span>
-      <span class="brand-name">Operations</span>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Asterisk PABX</span>
+      </div>
+
+      <div class="top-search" aria-label="Search">
+        <app-icon name="search" />
+        <span>Search anything...</span>
+      </div>
+
+      <div class="top-actions" aria-label="Status actions">
+        <button class="icon-button" type="button" aria-label="Notifications">
+          <app-icon name="bell" />
+        </button>
+        <span class="operator-avatar" aria-label="Operator">OP</span>
+      </div>
+    </header>
+
+    <div class="workspace-body">
+      <aside class="side-menu">
+        <nav class="menu-list" aria-label="Main">
+          @for (item of mainNavigation; track item.label) {
+            <a class="menu-link" [routerLink]="item.path" routerLinkActive="active">
+              <app-icon [name]="item.icon" />
+              {{ item.label }}
+            </a>
+          }
+        </nav>
+
+        <nav class="menu-list utility" aria-label="Utility">
+          @for (item of utilityNavigation; track item.label) {
+            <a class="menu-link" [routerLink]="item.path" routerLinkActive="active">
+              <app-icon [name]="item.icon" />
+              {{ item.label }}
+            </a>
+          }
+        </nav>
+      </aside>
+
+      <main class="content">
+        <router-outlet />
+      </main>
     </div>
+  </div>
 
-    <nav class="nav flex-column gap-1">
-      @for (item of navigation; track item.label) {
-        <a
-          class="nav-link"
-          [class.disabled]="item.disabled"
-          [routerLink]="item.disabled ? null : item.path"
-          routerLinkActive="active"
-          [attr.aria-disabled]="item.disabled"
-        >
-          {{ item.label }}
-        </a>
-      }
-    </nav>
-  </aside>
-
-  <main class="content">
-    <router-outlet />
-  </main>
+  <nav class="bottom-nav" aria-label="Mobile primary">
+    @for (item of navigation; track item.label) {
+      <a class="bottom-link" [routerLink]="item.path" routerLinkActive="active">
+        <app-icon [name]="item.icon" />
+        {{ item.label }}
+      </a>
+    }
+  </nav>
 </div>

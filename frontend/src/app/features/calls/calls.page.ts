@@ -1,13 +1,14 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppIconComponent } from '../../shared/components/app-icon/app-icon.component';
 import { CallMonitoringItem, CallMonitoringResponse } from './models/calls-monitoring.model';
 import { CallsService } from './services/calls.service';
 
 @Component({
   selector: 'app-calls-page',
   standalone: true,
-  imports: [DatePipe, NgClass],
+  imports: [DatePipe, NgClass, AppIconComponent],
   templateUrl: './calls.page.html',
   styleUrl: './calls.page.scss',
 })
