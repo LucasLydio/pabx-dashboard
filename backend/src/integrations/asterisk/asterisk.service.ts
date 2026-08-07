@@ -111,7 +111,8 @@ export class AsteriskService {
       const result = await this.commandCache.getOrRun(
         this.cacheKey(commandKey, command),
         this.configService.get<number>('asterisk.commandCacheTtlMs') ?? 10_000,
-        () => this.executeWithRetry(commandKey, command),
+        this.configService.get<number>('asterisk.sshMaxConcurrency') ?? 2,
+        () => this.executeOnce(commandKey, command),
       );
       this.operationalLogger.logCommand({
         commandKey,
@@ -139,17 +140,6 @@ export class AsteriskService {
         stderr: 'PBX connection failed. Check SSH connectivity and credentials.',
         success: false,
       };
-    }
-  }
-
-  private async executeWithRetry(
-    commandKey: AsteriskCommandKey,
-    command: string,
-  ): Promise<AsteriskCommandResult> {
-    try {
-      return await this.executeOnce(commandKey, command);
-    } catch {
-      return this.executeOnce(commandKey, command);
     }
   }
 

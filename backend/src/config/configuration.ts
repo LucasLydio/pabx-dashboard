@@ -39,6 +39,7 @@ export default () => ({
     },
     connectTimeoutMs: toNumber(process.env.ASTERISK_SSH_CONNECT_TIMEOUT_MS, 8_000),
     commandTimeoutMs: toNumber(process.env.ASTERISK_SSH_COMMAND_TIMEOUT_MS, 8_000),
+    sshMaxConcurrency: toNumber(process.env.ASTERISK_SSH_MAX_CONCURRENCY, 2),
     commandCacheTtlMs: toNumber(process.env.ASTERISK_COMMAND_CACHE_TTL_MS, 10_000),
   },
 });
