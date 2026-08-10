@@ -34,8 +34,9 @@
   --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04);
   --radius-card: 0.2rem;
   --radius-control: 0.5rem;
-  --padding-sm: .3rem;
-  --padding-md: .5rem;
+  --padding-sm: 0.3rem;
+  --padding-md: 0.5rem;
+  --padding-lg: 0.9rem;
   --font-family-ui: 'Montserrat', Arial, Helvetica, sans-serif;
   --font-size-xxs: 0.75rem;
   --font-size-xs: 0.875rem;
@@ -60,6 +61,28 @@ body {
   font-family: var(--font-family-ui);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-ui);
+
+  /* Width of vertical scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px; /* Adjust thinness here */
+    height: 4px; /* For horizontal scrollbars */
+  }
+
+  /* Scrollbar Track (Background) */
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Scrollbar Thumb (Draggable handle) */
+  ::-webkit-scrollbar-thumb {
+    background: #f07822; /* Uses your orange color */
+    border-radius: 4px;
+  }
+
+  /* Scrollbar Thumb on Hover */
+  ::-webkit-scrollbar-thumb:hover {
+    background: #d66111;
+  }
 }
 
 a {

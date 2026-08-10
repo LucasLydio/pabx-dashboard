@@ -2,6 +2,7 @@
   position: relative;
   display: grid;
   gap: 1rem;
+  padding-top: var(--padding-md);
 }
 
 .page-header {
@@ -17,7 +18,6 @@
   margin: 0 0 0.35rem;
   text-transform: uppercase;
 }
-
 
 .last-updated {
   display: inline-flex;
@@ -107,8 +107,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) 300px;
   grid-template-areas:
-    "events sheet"
-    "health sheet";
+    'events sheet'
+    'health sheet';
   gap: 1rem;
   align-items: stretch;
 }
@@ -310,7 +310,7 @@
 .toast-message {
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: 0.5rem;
   border: 1px solid var(--app-border-strong);
   border-radius: var(--radius-card);
   background: var(--accent-soft);
@@ -372,9 +372,9 @@
   .dashboard-grid {
     grid-template-columns: 1fr;
     grid-template-areas:
-      "events"
-      "health"
-      "sheet";
+      'events'
+      'health'
+      'sheet';
   }
 }
 
