@@ -106,7 +106,7 @@ export const parsePjsipShowContacts = (output: string): AsteriskContactDto[] => 
   return output
     .split(/\r?\n/)
     .map((line) =>
-      line.match(/^\s*Contact:\s+([^\s/]+)\/([^\s]+)\s+([A-Za-z]+)(?:\s+([\d.]+))?/),
+      line.match(/^\s*Contact:\s+([^\s/]+)\/([^\s]+)\s+(?:[0-9a-f]{6,}\s+)?([A-Za-z]+)(?:\s+([\d.]+))?/i),
     )
     .filter((match): match is RegExpMatchArray => match !== null)
     .map((match) => {
@@ -131,7 +131,7 @@ export const parsePjsipShowAorContacts = (
   return output
     .split(/\r?\n/)
     .map((line) =>
-      line.match(/^\s*Contact:\s+([^\s/]+)\/([^\s]+)\s+([A-Za-z]+)(?:\s+([\d.]+|nan))?/i),
+      line.match(/^\s*Contact:\s+([^\s/]+)\/([^\s]+)\s+(?:[0-9a-f]{6,}\s+)?([A-Za-z]+)(?:\s+([\d.]+|nan))?/i),
     )
     .filter((match): match is RegExpMatchArray => match !== null)
     .map((match) => {

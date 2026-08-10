@@ -103,7 +103,7 @@ Last reload: 1 day, 2 hours, 3 minutes, 4 seconds
   it('parses PJSIP contacts without returning raw contact lines', () => {
     const result = parsePjsipShowContacts(`
   Contact:  100/sip:100@192.168.0.20:5060;ob                   Avail        14.123
-  Contact:  101/sip:101@192.168.0.21:5060                      Unavail
+  Contact:  101/sip:101@192.168.0.21:5060                      aa2d3488a Unavail
 `);
 
     assert.deepEqual(result, [
@@ -129,7 +129,7 @@ Last reload: 1 day, 2 hours, 3 minutes, 4 seconds
       '1100',
       `
 Aor: 1100 1
-  Contact: 1100/sip:1100@192.168.15.50:5060;ob                   Avail        22.450
+  Contact: 1100/sip:1100@192.168.15.50:5060;ob aa2d3488a Avail        22.450
 `,
     );
 
@@ -140,6 +140,28 @@ Aor: 1100 1
         ipAddress: '192.168.15.50',
         qualifyStatus: 'Avail',
         rttMs: 22.45,
+      },
+    ]);
+  });
+
+  it('parses AoR contact details from Asterisk hash-column output', () => {
+    const result = parsePjsipShowAorContacts(
+      '7030',
+      `
+    Aor:  <Aor..............................................>  <MaxContact>
+    Contact:  <Aor/ContactUri............................> <Hash....> <Status> <RTT(ms)..>
+      Aor:  7030                                                  5
+    Contact:  7030/sip:7030@11.111.11.11:1234              aa2d3488a Avail         5.383
+`,
+    );
+
+    assert.deepEqual(result, [
+      {
+        aorId: '7030',
+        contactUri: 'sip:7030@11.111.11.11:1234',
+        ipAddress: '11.111.11.11',
+        qualifyStatus: 'Avail',
+        rttMs: 5.383,
       },
     ]);
   });
