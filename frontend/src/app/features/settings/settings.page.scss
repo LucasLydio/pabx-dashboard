@@ -105,7 +105,7 @@ h2 {
   min-height: 64px;
   border: 1px solid var(--app-border);
   border-radius: 8px;
-  background: #141b24;
+  background: var(--app-bg);
   color: var(--app-text);
   display: grid;
   gap: 0.2rem;
