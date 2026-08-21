@@ -12,6 +12,12 @@
           "configurations": {
             "development": {
               "extractLicenses": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/production.ts",
+                  "with": "src/environments/development.ts"
+                }
+              ],
               "optimization": false,
               "sourceMap": true
             },
@@ -21,6 +27,12 @@
                   "maximumError": "1MB",
                   "maximumWarning": "600kB",
                   "type": "initial"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/development.ts",
+                  "with": "src/environments/production.ts"
                 }
               ],
               "outputHashing": "all"
